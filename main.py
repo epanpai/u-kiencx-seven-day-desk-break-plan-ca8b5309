@@ -62,9 +62,24 @@ def main() -> int:
     # Judge-brief coverage, checked mechanically, not by eye:
     # all seven days present with a time cue, and the four required
     # elements (stretches, eye rest, posture, breathing reset) named.
+    # Each day line must also carry its own clock time and at least one
+    # explicit duration, so no day can slip in vague: a routine with no
+    # stated hold/repeat time is not a routine a beginner can follow.
+    import re
     for day in range(1, 8):
-        if f"Day {day} - " not in text:
+        marker = f"Day {day} - "
+        if marker not in text:
             print(f"gate fail: missing Day {day}", file=sys.stderr)
+            return 1
+        line = [ln for ln in text.split("\n") if ln.startswith(marker)]
+        if len(line) != 1:
+            print(f"gate fail: Day {day} line not found exactly once", file=sys.stderr)
+            return 1
+        if not re.search(r"\b\d{2}:\d{2}\b", line[0]):
+            print(f"gate fail: Day {day} has no clock time", file=sys.stderr)
+            return 1
+        if "sec" not in line[0] and "min" not in line[0]:
+            print(f"gate fail: Day {day} states no duration", file=sys.stderr)
             return 1
     for needle in ("5 min a day", "no equipment", "stretch", "Eyes",
                    "Posture", "Breathe", "breathing", "Stop any move that hurts"):
