@@ -1,0 +1,8 @@
+kit/
+*.tar.gz
+*-quota*.json
+*-detail.json
+*-requirements.json
+comp.json
+kit.json
+out/
